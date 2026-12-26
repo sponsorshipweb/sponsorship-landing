@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { planesVigentes } from "@/utils/planes";
 import { BotonCopiar } from "@/components/blog/Copiar";
+import { registerUrl } from "@/utils/seo";
 import { aNumero, conPuntos, pesos } from "./dolar";
 
 /**
@@ -70,7 +71,10 @@ export default function Cotizador() {
           <div><dt>Comisión ({comision}%)</dt><dd className="num">{pesos(total - neto)}</dd></div>
           <div className="cotizacion__total"><dt>Pedí</dt><dd className="num">{pesos(total)}</dd></div>
         </dl>
-        <BotonCopiar texto={texto}>Copiar la cotización</BotonCopiar>
+        <p className="herramienta__acciones">
+          <BotonCopiar texto={texto}>Copiar la cotización</BotonCopiar>
+          <a href={registerUrl("cotizador", "ugc")}>Buscar campañas UGC</a>
+        </p>
         <p className="herramienta__nota">
           Los valores que ves al abrir son un ejemplo: cambialos por los tuyos. No incluye impuestos
           ni el costo de Mercado Pago.

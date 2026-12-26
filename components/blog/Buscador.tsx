@@ -14,6 +14,8 @@ export default function Buscador() {
   function filtrar(valor: string) {
     const palabras = limpiar(valor).split(/\s+/).filter(Boolean);
     let hay = 0;
+    // Mientras se busca se muestran todas, también las que el celular deja detrás de "Ver las N".
+    document.querySelector(".guias")?.toggleAttribute("data-buscando", palabras.length > 0);
     document.querySelectorAll<HTMLElement>("[data-grupo]").forEach((grupo) => {
       let enGrupo = 0;
       grupo.querySelectorAll<HTMLElement>("[data-buscar]").forEach((li) => {

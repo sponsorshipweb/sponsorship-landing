@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { planesVigentes } from "@/utils/planes";
 import { registerUrl } from "@/utils/seo";
 import { aNumero, conPuntos, pesos, useDolar } from "./dolar";
@@ -21,6 +22,8 @@ export default function Calculadora({ desde = "calculadora" }: { desde?: string 
   });
   const mejor =
     dolar && monto ? filas.reduce((a, b) => ((b.queda ?? 0) > (a.queda ?? 0) ? b : a)) : null;
+
+  const deMas = mejor && mejor.id !== "basico" ? (mejor.queda ?? 0) - (filas[0].queda ?? 0) : 0;
 
   // Desde qué monto mensual la comisión que se ahorra paga la diferencia de precio entre dos planes.
   const [basico, medio, pro] = planesVigentes();
@@ -59,13 +62,25 @@ export default function Calculadora({ desde = "calculadora" }: { desde?: string 
 
       <p className="herramienta__veredicto">
         {mejor
-          ? `Con ese monto, en plata te conviene el plan ${mejor.nombre}.`
+          ? `Te conviene ${mejor.nombre}${deMas ? `: te quedan ${pesos(deMas)} más por mes que con Básico` : ""}.`
           : monto ? "Compará cuánto cambia la comisión." : "Escribí un monto para comparar los planes."}
         <small>
           Medio empieza a convenir desde {desde$(basico, medio)} por mes y Pro desde {desde$(medio, pro)}.
         </small>
       </p>
-      <a className="btn" href={registerUrl(desde)}>Crear cuenta gratis</a>
+      <p className="herramienta__acciones">
+        <a className="btn" href={registerUrl(desde)}>Crear cuenta gratis</a>
+        {desde !== "planes" && (
+          <Link href="/planes-y-precios-de-sponsorship">
+            {mejor && mejor.id !== "basico" ? `Qué más incluye ${mejor.nombre}` : "Comparar los planes"}
+          </Link>
+        )}
+      </p>
+      {mejor?.id === "pro" && (
+        <p className="herramienta__nota">
+          Empezás gratis. Después de tu primer contrato podés probar Pro siete días, sin tarjeta.
+        </p>
+      )}
       <p id={`${desde}-nota`} className="herramienta__nota">
         {dolar
           ? "“Te queda” descuenta la comisión y el precio del plan. "

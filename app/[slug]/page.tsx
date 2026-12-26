@@ -14,6 +14,7 @@ import Breadcrumbs from "@/components/blog/Breadcrumbs";
 import PostFaq from "@/components/blog/PostFaq";
 import BlogCTA from "@/components/blog/BlogCTA";
 import Lista from "@/components/blog/Lista";
+import Suscripcion from "@/components/blog/Suscripcion";
 import Figura from "@/components/blog/Figuras";
 import { BotonCopiar, Plantilla } from "@/components/blog/Copiar";
 import Calculadora from "@/components/herramientas/Calculadora";
@@ -99,7 +100,8 @@ export default function Nota({ params }: Props) {
 
       {post.tldr && (
         <section className="corta" aria-label="Respuesta corta">
-          {post.cifra && (
+          {/* Solo si es un dato: plata, porcentaje o cantidad de seguidores. */}
+          {post.cifra && /[$%]|USD|\bmil\b/.test(post.cifra) && (
             <p className="corta__cifra"><span className="num">{post.cifra}</span>{post.cifraDe}</p>
           )}
           <p className="corta__texto">{post.tldr}</p>
@@ -115,6 +117,8 @@ export default function Nota({ params }: Props) {
               options={{ mdxOptions: { remarkPlugins: [remarkGfm], rehypePlugins: [rehypeSlug] } }}
             />
           </article>
+
+          <BlogCTA pillar={post.pillar} desde={post.slug} />
 
           {post.faq && <PostFaq items={post.faq} />}
 
@@ -161,7 +165,7 @@ export default function Nota({ params }: Props) {
         </aside>
       </div>
 
-      <BlogCTA pillar={post.pillar} desde={post.slug} />
+      <Suscripcion pillar={post.pillar} />
 
       <section className="seguir" aria-labelledby="seguir-titulo">
         <h2 id="seguir-titulo">Seguí con estas</h2>

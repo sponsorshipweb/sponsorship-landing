@@ -95,13 +95,41 @@ button, input, select { font: inherit; color: inherit; }
 .grupo > h3 a { text-decoration: none; }
 .grupo > h3 a:hover { text-decoration: underline; }
 
-/* Lista de guías: el dato adelante */
+.grupo .lista { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
+.grupo .lista li:nth-child(2) { border-top: 0; }
+.grupo__todas { display: none; }
+
+/* Lista de guías */
 .lista li + li { border-top: 1px solid var(--borde); }
-.fila { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 4px 28px; padding: 18px 0; text-decoration: none; align-items: baseline; }
-.fila__cifra { font-size: 1.375rem; font-weight: 700; line-height: 1.2; color: var(--acento-texto); }
+.fila { display: block; padding: 18px 0; text-decoration: none; }
 .fila__titulo { font-size: 1.125rem; line-height: 1.35; }
 .fila:hover .fila__titulo { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 .fila__bajada { display: block; margin-top: 4px; font-size: 0.9688rem; line-height: 1.5; color: var(--suave); max-width: 40em; }
+
+/* Qué es Sponsorship, en la portada */
+.que-es { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 36px 72px; padding-block: 56px; margin-bottom: 64px; border-block: 1px solid var(--borde); }
+.que-es h2 { font-size: 1.875rem; font-weight: 800; }
+.que-es > div > p { margin-top: 16px; max-width: 34em; }
+.que-es__botones { display: flex; flex-wrap: wrap; gap: 12px; }
+.que-es .btn { min-height: 48px; }
+.que-es li + li { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--borde); }
+.que-es h3 { font-size: 1.1875rem; }
+.que-es li p { margin-top: 4px; color: var(--suave); }
+
+/* Suscripción por mail */
+.mail { margin-top: 64px; padding: 36px 40px; border: 1px solid var(--borde); border-radius: 16px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px 56px; align-items: center; }
+.mail h2 + p { margin-top: 10px; color: var(--suave); }
+.mail fieldset { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 12px; padding: 0; border: 0; font-size: 0.9375rem; }
+.mail legend { float: left; margin-right: 16px; padding: 6px 0; font-weight: 600; }
+.mail fieldset label { display: inline-flex; align-items: center; gap: 8px; padding: 6px 0; cursor: pointer; }
+.mail input[type="radio"] { width: 18px; height: 18px; margin: 0; accent-color: var(--acento-texto); }
+.mail__form > label { display: block; margin-bottom: 6px; font-size: 0.9375rem; font-weight: 600; }
+.mail__fila { display: flex; gap: 10px; }
+.mail__fila input { flex: 1; min-width: 0; min-height: 48px; padding: 0 16px; border: 1px solid var(--borde); border-radius: 12px; background: var(--tarjeta); }
+.mail__fila input::placeholder { color: var(--suave); opacity: 1; }
+.mail__error:not(:empty) { margin-top: 8px; font-weight: 600; }
+.mail__nota { margin-top: 10px; font-size: 0.875rem; color: var(--suave); }
+.mail__listo { font-weight: 600; }
 
 /* Herramientas */
 .herramienta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 16px; padding: 26px; }
@@ -125,6 +153,8 @@ button, input, select { font: inherit; color: inherit; }
 .planes tr[data-mejor] + tr > * { border-top-color: transparent; }
 .herramienta__veredicto { margin: 16px 0; font-weight: 600; }
 .herramienta__veredicto small { display: block; margin-top: 4px; font-size: 0.9375rem; font-weight: 500; line-height: 1.5; color: var(--suave); }
+.herramienta__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.herramienta__acciones > a:not(.btn) { font-weight: 600; font-size: 0.9375rem; }
 .herramienta__nota { margin-top: 14px; font-size: 0.875rem; line-height: 1.5; color: var(--suave); }
 .herramienta--ancha { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px 44px; }
 .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-content: flex-start; }
@@ -215,6 +245,8 @@ button, input, select { font: inherit; color: inherit; }
 .cierre p { grid-column: 1; max-width: 38em; }
 .cierre .btn { grid-column: 2; grid-row: 1 / span 2; background: #1d1d1f; border-color: #1d1d1f; color: #fff; }
 .cierre .btn:focus-visible { outline-color: #1d1d1f; }
+.nota__cuerpo .cierre { margin-top: 56px; padding: 32px 34px; grid-template-columns: minmax(0, 1fr); }
+.nota__cuerpo .cierre .btn { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 12px; }
 .seguir { margin-top: 64px; }
 .seguir h2 { margin-bottom: 8px; }
 
@@ -226,7 +258,7 @@ button, input, select { font: inherit; color: inherit; }
 .pie nav a:hover { color: var(--texto); text-decoration: underline; }
 
 @media (max-width: 1000px) {
-  .apertura, .uso, .herramienta--ancha { grid-template-columns: minmax(0, 1fr); }
+  .apertura, .uso, .herramienta--ancha, .que-es, .mail { grid-template-columns: minmax(0, 1fr); }
   .apertura { padding-block: 48px 64px; }
   .nota__columnas { grid-template-columns: minmax(0, 720px); }
   .indice { display: none; }
@@ -254,7 +286,19 @@ button, input, select { font: inherit; color: inherit; }
   .tabla th:last-child, .tabla td:last-child { padding-right: 0; }
   .empezar, .campos, .caminos { grid-template-columns: minmax(0, 1fr); }
   .caminos > div + div { border-left: 0; border-top: 1px solid var(--borde); }
-  .fila { grid-template-columns: minmax(0, 1fr); }
+  .grupo { padding-block: 28px; }
+  .grupo .lista { grid-template-columns: minmax(0, 1fr); }
+  .grupo .lista li:nth-child(2) { border-top: 1px solid var(--borde); }
+  /* Tres por tema: con todas, la portada medía doce pantallas. El buscador las sigue encontrando. */
+  .guias:not([data-buscando]) .grupo .lista li:nth-child(n + 4) { display: none; }
+  .guias:not([data-buscando]) .grupo__todas { display: inline-block; padding: 10px 0; font-weight: 700; color: var(--acento-texto); }
+  .que-es { padding-block: 40px; margin-bottom: 48px; }
+  .que-es h2 { font-size: 1.5rem; }
+  .mail { padding: 26px 20px; }
+  .mail legend { float: none; }
+  .mail__fila { flex-direction: column; }
+  .mail__fila input { flex: none; }
+  .nota__cuerpo .cierre { padding: 26px 22px; }
   .corta, .cierre { grid-template-columns: minmax(0, 1fr); padding: 26px 22px; }
   .corta__texto { font-size: 1.0938rem; }
   .cierre p, .cierre .btn { grid-column: 1; grid-row: auto; }

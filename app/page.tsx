@@ -3,10 +3,12 @@ import Link from "next/link";
 import Buscador from "@/components/blog/Buscador";
 import Lista from "@/components/blog/Lista";
 import BlogCTA from "@/components/blog/BlogCTA";
+import Suscripcion from "@/components/blog/Suscripcion";
 import JsonLd from "@/components/JsonLd";
 import Calculadora from "@/components/herramientas/Calculadora";
 import { getAllPostsMeta, getByPillar, PILLAR_LABELS, type Pillar } from "@/utils/mdx";
 import { listaDeGuias } from "@/utils/schema";
+import { registerUrl } from "@/utils/seo";
 
 export const metadata: Metadata = {
   title: { absolute: "Publicidad con influencers en Argentina: guías y calculadoras | Sponsorship" },
@@ -34,6 +36,12 @@ const EMPEZAR = [
       "que-pasa-si-una-marca-no-paga",
     ],
   },
+];
+
+const PASOS = [
+  ["Se encuentran", "La marca publica lo que busca o explora perfiles. El creador se postula o recibe la propuesta."],
+  ["Acuerdan", "Negocian piezas, fechas y precio. Cada versión queda guardada y con la final se firma el contrato."],
+  ["Se paga", "Por Mercado Pago, directo a quien cobra. Todo al principio o por cada publicación."],
 ];
 
 export default function Portada() {
@@ -70,6 +78,24 @@ export default function Portada() {
         </div>
       </section>
 
+      <section className="ancho que-es" aria-labelledby="que-es-titulo">
+        <div>
+          <h2 id="que-es-titulo">Sponsorship junta a marcas y creadores, con contrato y pago en el mismo lugar</h2>
+          <p>
+            Crear la cuenta es gratis. La comisión se cobra solo cuando hay un contrato: de 10% a 5%,
+            según el plan de quien cobra.
+          </p>
+          <p className="que-es__botones">
+            <a className="btn" href={registerUrl("portada-marca", "marca")}>Busco creadores</a>
+            <a className="btn btn--borde" href={registerUrl("portada-creador")}>Creo contenido</a>
+          </p>
+          <p><Link href="/como-usar-sponsorship">Cómo funciona, paso a paso</Link></p>
+        </div>
+        <ol>
+          {PASOS.map(([titulo, texto]) => <li key={titulo}><h3>{titulo}</h3><p>{texto}</p></li>)}
+        </ol>
+      </section>
+
       <section className="ancho guias" aria-labelledby="guias-titulo">
         <header className="guias__cabeza">
           <h2 id="guias-titulo">Todas las guías</h2>
@@ -81,13 +107,21 @@ export default function Portada() {
           return (
             <section key={pilar} className="grupo" data-grupo aria-labelledby={`g-${pilar}`}>
               <h3 id={`g-${pilar}`}><Link href={`/pilar/${pilar}`}>{PILLAR_LABELS[pilar]}</Link></h3>
-              <Lista posts={posts} titulo="h4" />
+              <div>
+                <Lista posts={posts} titulo="h4" />
+                {posts.length > 3 && (
+                  <Link className="grupo__todas" href={`/pilar/${pilar}`}>Ver las {posts.length} guías</Link>
+                )}
+              </div>
             </section>
           );
         })}
       </section>
 
-      <div className="ancho"><BlogCTA desde="portada-cierre" /></div>
+      <div className="ancho">
+        <Suscripcion />
+        <BlogCTA desde="portada-cierre" />
+      </div>
     </>
   );
 }

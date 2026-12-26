@@ -45,6 +45,23 @@ desplegar. Desde ahí, quien entre por la dirección de Netlify va a la definiti
 
 En la propiedad de sponsorship.com.ar, **Sitemaps**, enviar `blog/sitemap.xml`.
 
+Después, en bing.com/webmasters, entrar con la misma cuenta de Google y elegir **Importar desde Google
+Search Console**. Es gratis y suma el buscador de Bing y el de Copilot.
+
+## 6. Suscripción por mail (Brevo)
+
+El formulario está hecho y no aparece hasta que estén estas cuatro variables en Netlify. Después de
+cargarlas hay que volver a desplegar:
+
+- `BREVO_API_KEY`: una clave de API (no la de SMTP). Marcarla como secreta. Si en Brevo está activa la
+  restricción de direcciones IP para claves de API, Netlify no tiene IP fija y la va a rechazar.
+- `BREVO_LISTA_MARCAS` y `BREVO_LISTA_CREADORES`: el número de cada lista.
+- `BREVO_PLANTILLA_CONFIRMACION`: el número de la plantilla de doble confirmación, activa y con el
+  botón apuntando a `{{ params.DOIurl }}`.
+
+La persona entra a la lista al tocar el link del mail y cae en `/blog/suscripcion-confirmada`.
+Para ver el formulario en la PC sin conectar: `SUSCRIPCION_PREVIA=1 npm run build`.
+
 ## Opcional: robots de entrenamiento
 
 Los buscadores de ChatGPT, Claude y Perplexity ya entran (probado el 25/12/2026). Cloudflare
