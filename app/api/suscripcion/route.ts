@@ -39,9 +39,10 @@ export async function POST(req: Request) {
     if (r.ok) return NextResponse.json({ ok: true });
     const fallo = await r.json().catch(() => ({}));
     // Sin el correo: los registros del servidor no tienen por qué guardar datos de la gente.
-    console.error("Brevo rechazó la suscripción", r.status, fallo?.code);
+    const pista = r.status === 401 || r.status === 403 ? "clave inválida o IP bloqueada en Brevo (Seguridad, IP autorizadas)" : "";
+    console.error("[suscripcion] Brevo rechazó el pedido", r.status, fallo?.code ?? "", pista);
   } catch (e) {
-    console.error("Brevo no respondió", (e as Error).name);
+    console.error("[suscripcion] Brevo no respondió", (e as Error).name);
   }
-  return error("No pudimos anotarte. Probá de nuevo en un rato.", 502);
+  return error("No pudimos anotarte por un problema nuestro. Probá más tarde o escribinos a sponsorship.web@gmail.com.", 502);
 }

@@ -57,7 +57,12 @@ cargarlas hay que volver a desplegar:
   restricción de direcciones IP para claves de API, Netlify no tiene IP fija y la va a rechazar.
 - `BREVO_LISTA_MARCAS` y `BREVO_LISTA_CREADORES`: el número de cada lista.
 - `BREVO_PLANTILLA_CONFIRMACION`: el número de la plantilla de doble confirmación, activa y con el
-  botón apuntando a `{{ params.DOIurl }}`.
+  botón apuntando a `{{ params.DOIurl }}`. Es la 14 (al 26/12/2026, inactiva hasta aprobar el texto).
+
+**Si deja de anotar gente:** Brevo puede activar solo el bloqueo por IP después de 30 días sin IP nuevas.
+La persona ve un aviso con el mail de contacto, y en Netlify, en los registros de las funciones, queda
+`[suscripcion] Brevo rechazó el pedido 401`. Se arregla desactivando ese bloqueo en Brevo. Conviene
+probar el formulario una vez por mes: nadie recibe un aviso automático.
 
 La persona entra a la lista al tocar el link del mail y cae en `/blog/suscripcion-confirmada`.
 Para ver el formulario en la PC sin conectar: `SUSCRIPCION_PREVIA=1 npm run build`.
