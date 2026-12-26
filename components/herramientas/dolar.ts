@@ -26,7 +26,7 @@ export function useDolar(): number | null {
 }
 
 export const pesos = (n: number) =>
-  `$ ${new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 }).format(Math.round(n))}`;
+  `$${new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 }).format(Math.round(n))}`;
 
 /** Lo que se escribe en un campo de plata, a número. */
 export const aNumero = (t: string) => Number(t.replace(/\D/g, "").slice(0, 12)) || 0;

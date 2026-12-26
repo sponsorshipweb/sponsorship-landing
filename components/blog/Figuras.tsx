@@ -33,9 +33,9 @@ function Versiones() {
       <div className="ficha">
         <p className="ficha__titulo">Negociación de ejemplo</p>
         <ol className="ficha__filas ficha__filas--tres">
-          <li><span>Oferta de la marca</span><span>2 reels</span><span className="num">$ 300.000</span></li>
-          <li><span>Contraoferta</span><span>2 reels, uso en anuncios 3 meses</span><span className="num">$ 420.000</span></li>
-          <li data-ok="ok"><span>Acuerdo</span><span>2 reels, uso en anuncios 1 mes</span><span className="num">$ 360.000</span></li>
+          <li><span>Oferta de la marca</span><span>2 reels</span><span className="num">$300.000</span></li>
+          <li><span>Contraoferta</span><span>2 reels, uso en anuncios 3 meses</span><span className="num">$420.000</span></li>
+          <li data-ok="ok"><span>Acuerdo</span><span>2 reels, uso en anuncios 1 mes</span><span className="num">$360.000</span></li>
         </ol>
       </div>
       <figcaption>Cambia el precio porque cambia lo que se entrega. Los montos son un ejemplo.</figcaption>
