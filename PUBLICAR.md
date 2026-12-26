@@ -50,6 +50,9 @@ En la propiedad de sponsorship.com.ar, **Sitemaps**, enviar `blog/sitemap.xml`.
 Después, en bing.com/webmasters, entrar con la misma cuenta de Google y elegir **Importar desde Google
 Search Console**. Es gratis y suma el buscador de Bing y el de Copilot.
 
+Cada vez que se publica algo nuevo, `node scripts/avisar-buscadores.mjs` le avisa a Bing sin necesitar
+cuenta. A Google le alcanza con el sitemap.
+
 ## 6. Suscripción por mail (Brevo)
 
 El formulario está hecho y no aparece hasta que estén estas cuatro variables en Netlify. Después de
