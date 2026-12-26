@@ -10,7 +10,7 @@ import { aNumero, conPuntos, pesos, useDolar } from "./dolar";
  * siempre ganaría Pro y la cuenta sería engañosa.
  */
 export default function Calculadora({ desde = "calculadora" }: { desde?: string }) {
-  const [texto, setTexto] = useState("600.000");
+  const [texto, setTexto] = useState("2.500.000");
   const dolar = useDolar();
   const monto = aNumero(texto);
 
@@ -21,6 +21,11 @@ export default function Calculadora({ desde = "calculadora" }: { desde?: string 
   });
   const mejor =
     dolar && monto ? filas.reduce((a, b) => ((b.queda ?? 0) > (a.queda ?? 0) ? b : a)) : null;
+
+  // Desde qué monto mensual la comisión que se ahorra paga la diferencia de precio entre dos planes.
+  const [basico, medio, pro] = planesVigentes();
+  const desde$ = (a: typeof pro, b: typeof pro) =>
+    dolar ? pesos(((b.usdMes - a.usdMes) * dolar * 100) / (a.comision - b.comision)) : `USD ${Math.round(((b.usdMes - a.usdMes) * 100) / (a.comision - b.comision))}`;
 
   return (
     <div className="herramienta">
@@ -55,7 +60,10 @@ export default function Calculadora({ desde = "calculadora" }: { desde?: string 
       <p className="herramienta__veredicto">
         {mejor
           ? `Con ese monto, en plata te conviene el plan ${mejor.nombre}.`
-          : "Escribí un monto para comparar los planes."}
+          : monto ? "Compará cuánto cambia la comisión." : "Escribí un monto para comparar los planes."}
+        <small>
+          Medio empieza a convenir desde {desde$(basico, medio)} por mes y Pro desde {desde$(medio, pro)}.
+        </small>
       </p>
       <a className="btn" href={registerUrl(desde)}>Crear cuenta gratis</a>
       <p id={`${desde}-nota`} className="herramienta__nota">

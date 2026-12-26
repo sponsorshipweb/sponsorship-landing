@@ -17,7 +17,7 @@ function Fraccionado() {
             <li key={a} data-ok={ok || undefined}>
               <span>{a}</span>
               <span>{b}</span>
-              <span className="num">{c}</span>
+              <span>{c}</span>
             </li>
           ))}
         </ol>

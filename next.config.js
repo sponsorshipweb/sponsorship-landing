@@ -13,6 +13,8 @@ const FUSIONADOS = {
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Para compilar en una PC con poca memoria libre: POCA_MEMORIA=1 npm run build
+  ...(process.env.POCA_MEMORIA ? { experimental: { cpus: 1 } } : {}),
 
   /**
    * El blog se sirve en sponsorship.com.ar/blog, pero NO es el mismo proyecto que la app: el

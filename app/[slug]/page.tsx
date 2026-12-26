@@ -46,7 +46,8 @@ export function generateMetadata({ params }: Props): Metadata {
   const description = post.ogDescription || post.excerpt;
   const images = [{ url: absUrl(imagenDe(post.slug)), width: 1200, height: 630 }];
   return {
-    title,
+    // Google corta cerca de los 60 caracteres: si el título ya es largo, va sin " | Sponsorship".
+    title: title.length > 48 ? { absolute: title } : title,
     description,
     alternates: { canonical: absUrl(post.url) },
     openGraph: {
