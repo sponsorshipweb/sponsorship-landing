@@ -40,12 +40,14 @@ export function generateMetadata({
   return {
     title,
     description,
-    alternates: { canonical: post.canonical || post.url },
+    // absUrl y no la ruta pelada: metadataBase incluye /blog y Next resolveria una ruta
+    // que empieza con barra contra el origen, tirando el /blog.
+    alternates: { canonical: absUrl(post.canonical || post.url) },
     openGraph: {
       type: "article",
       title,
       description,
-      url: post.url,
+      url: absUrl(post.url),
       publishedTime: post.date || undefined,
       modifiedTime: post.updated || post.date || undefined,
     },
@@ -106,9 +108,9 @@ export default function PostPage({ params }: { params: { slug: string } }) {
       <Breadcrumbs
         items={[
           { name: "Inicio", href: "/" },
-          { name: "Blog", href: "/blog" },
+          { name: "Blog", href: "/" },
           ...(post.pillar
-            ? [{ name: pillarLabel, href: `/blog/pilar/${post.pillar}` }]
+            ? [{ name: pillarLabel, href: `/pilar/${post.pillar}` }]
             : []),
           { name: post.title },
         ]}
@@ -117,9 +119,9 @@ export default function PostPage({ params }: { params: { slug: string } }) {
       <header className="section-head">
         <p className="eyebrow">
           {post.pillar ? (
-            <Link href={`/blog/pilar/${post.pillar}`}>{pillarLabel}</Link>
+            <Link href={`/pilar/${post.pillar}`}>{pillarLabel}</Link>
           ) : (
-            <Link href={`/blog/categoria/${encodeURIComponent(post.category)}`}>
+            <Link href={`/categoria/${encodeURIComponent(post.category)}`}>
               {post.category}
             </Link>
           )}{" "}
@@ -157,7 +159,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
       {post.tags?.length > 0 && (
         <div className="chips" style={{ marginTop: 28 }}>
           {post.tags.map((t) => (
-            <Link key={t} className="chip" href={`/blog/tag/${encodeURIComponent(t)}`}>
+            <Link key={t} className="chip" href={`/tag/${encodeURIComponent(t)}`}>
               #{t}
             </Link>
           ))}

@@ -102,7 +102,7 @@ export default function OpengraphImage() {
             <Fact value="$ ARS" label="todo en pesos" />
           </div>
           <span style={{ color: MUTED, fontSize: 22, fontWeight: 700 }}>
-            sponsorship.blog
+            sponsorship.com.ar/blog
           </span>
         </div>
       </div>

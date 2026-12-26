@@ -82,7 +82,9 @@ function parseFile(file: string): Post {
 
   return {
     slug,
-    url: `/blog/${slug}`,
+    // La raiz de este proyecto ya ES /blog (basePath), asi que la ruta interna del articulo
+    // es /{slug}. Publicamente queda sponsorship.com.ar/blog/{slug}.
+    url: `/${slug}`,
     title: String(data.title || slug),
     excerpt: String(data.excerpt || ""),
     date: String(data.date || ""),

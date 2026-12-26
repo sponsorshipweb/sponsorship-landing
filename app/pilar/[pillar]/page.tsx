@@ -7,6 +7,7 @@ import {
   PILLAR_LABELS,
   type Pillar,
 } from "@/utils/mdx";
+import { absUrl } from "@/utils/seo";
 import Breadcrumbs from "@/components/blog/Breadcrumbs";
 
 export const dynamicParams = false;
@@ -44,7 +45,7 @@ export function generateMetadata({
   return {
     title: `${label} — Blog de Sponsorship`,
     description: DESCRIPTIONS[params.pillar],
-    alternates: { canonical: `/blog/pilar/${params.pillar}` },
+    alternates: { canonical: absUrl(`/pilar/${params.pillar}`) },
   };
 }
 
@@ -60,7 +61,7 @@ export default function PillarPage({ params }: { params: { pillar: string } }) {
       <Breadcrumbs
         items={[
           { name: "Inicio", href: "/" },
-          { name: "Blog", href: "/blog" },
+          { name: "Blog", href: "/" },
           { name: label },
         ]}
       />
