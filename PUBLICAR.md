@@ -1,5 +1,7 @@
 # Publicar el blog en sponsorship.com.ar/blog
 
+**Publicado el 26/12/2026** (pasos 1 a 5 hechos, salvo Bing). Para actualizarlo alcanza con subir a `master`.
+
 El orden importa. No hay que publicar la app de nuevo: solo el blog y el Worker.
 
 ## 0. Verlo en tu PC
@@ -31,7 +33,7 @@ que https://sponsorshipblog.netlify.app/blog abra con el diseño nuevo.
 dash.cloudflare.com, **Workers y Pages**, **Crear**, Worker, nombre `blog-proxy`. Pegar el contenido de
 `D:\Codigo\_ia\front\cloudflare\blog-proxy.worker.js` y desplegar. En **Dominios y rutas** agregar dos:
 
-- `sponsorship.com.ar/blog`
+- `sponsorship.com.ar/blog*` (con asterisco: sin él, `/blog?utm_source=…` abre la app)
 - `sponsorship.com.ar/blog/*`
 
 Comprobar https://sponsorship.com.ar/blog y que https://sponsorship.com.ar/auth/login siga igual.
