@@ -1,0 +1,69 @@
+"use client";
+
+import { useState } from "react";
+import { planesVigentes } from "@/utils/planes";
+import { registerUrl } from "@/utils/seo";
+import { aNumero, conPuntos, pesos, useDolar } from "./dolar";
+
+/**
+ * Cuánto te queda con cada plan, según lo que cobrás por mes. Incluye el precio del plan: si no,
+ * siempre ganaría Pro y la cuenta sería engañosa.
+ */
+export default function Calculadora({ desde = "calculadora" }: { desde?: string }) {
+  const [texto, setTexto] = useState("600.000");
+  const dolar = useDolar();
+  const monto = aNumero(texto);
+
+  const filas = planesVigentes().map((p) => {
+    const comision = (monto * p.comision) / 100;
+    const costo = dolar ? p.usdMes * dolar : null;
+    return { ...p, comision$: comision, costo, queda: costo === null ? null : monto - comision - costo };
+  });
+  const mejor =
+    dolar && monto ? filas.reduce((a, b) => ((b.queda ?? 0) > (a.queda ?? 0) ? b : a)) : null;
+
+  return (
+    <div className="herramienta">
+      <label className="campo">
+        <span>¿Cuánto cobrás por mes en campañas?</span>
+        <span className="campo__caja num">
+          <span aria-hidden="true">$</span>
+          <input inputMode="numeric" value={texto} onChange={(e) => setTexto(conPuntos(e.target.value))} aria-describedby={`${desde}-nota`} />
+        </span>
+      </label>
+
+      <table className="planes" aria-live="polite">
+        <thead>
+          <tr><th scope="col">Plan</th><th scope="col">Comisión</th><th scope="col">Te queda</th></tr>
+        </thead>
+        <tbody>
+          {filas.map((f) => (
+            <tr key={f.id} data-mejor={mejor?.id === f.id || undefined}>
+              <th scope="row">
+                {f.nombre}
+                <small>{f.usdMes === 0 ? "Gratis" : f.costo ? `${pesos(f.costo)} por mes` : `USD ${f.usdMes} por mes`}</small>
+              </th>
+              <td className="num">{pesos(f.comision$)}<small>{f.comision}%</small></td>
+              <td className="num">
+                {f.queda === null ? pesos(monto - f.comision$) : f.queda < 0 ? "No conviene" : pesos(f.queda)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <p className="herramienta__veredicto">
+        {mejor
+          ? `Con ese monto, en plata te conviene el plan ${mejor.nombre}.`
+          : "Escribí un monto para comparar los planes."}
+      </p>
+      <a className="btn" href={registerUrl(desde)}>Crear cuenta gratis</a>
+      <p id={`${desde}-nota`} className="herramienta__nota">
+        {dolar
+          ? "“Te queda” descuenta la comisión y el precio del plan. "
+          : "“Te queda” descuenta la comisión. El precio del plan va aparte, en dólares de referencia. "}
+        Falta el costo de Mercado Pago, que depende de tu cuenta.
+      </p>
+    </div>
+  );
+}

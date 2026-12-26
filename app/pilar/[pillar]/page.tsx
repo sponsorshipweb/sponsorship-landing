@@ -1,94 +1,73 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  getByPillar,
-  PILLARS,
-  PILLAR_LABELS,
-  type Pillar,
-} from "@/utils/mdx";
+import { getAllPillars, getByPillar, PILLAR_LABELS, type Pillar } from "@/utils/mdx";
 import { absUrl } from "@/utils/seo";
+import { listaDeGuias, migas } from "@/utils/schema";
+import JsonLd from "@/components/JsonLd";
 import Breadcrumbs from "@/components/blog/Breadcrumbs";
+import BlogCTA from "@/components/blog/BlogCTA";
+import Lista from "@/components/blog/Lista";
 
 export const dynamicParams = false;
+export const generateStaticParams = () => getAllPillars().map((pillar) => ({ pillar }));
 
-export function generateStaticParams() {
-  return PILLARS.map((pillar) => ({ pillar }));
-}
+type Props = { params: { pillar: Pillar } };
 
-const DESCRIPTIONS: Record<Pillar, string> = {
-  marcas:
-    "Guías para marcas que quieren lanzar campañas con creadores: brief, selección, medición de ROI y detección de métricas infladas.",
-  influencers:
-    "Cómo cobrar, cuánto cobrar y cómo negociar: guías para influencers que gestionan sus propios acuerdos con marcas.",
-  "figuras-publicas":
-    "Deportistas, periodistas, músicos y actores: cómo gestionar acuerdos publicitarios propios sin depender de un representante.",
-  ugc: "Contenido UGC: qué es, cómo cobrarlo sin audiencia propia y en qué se diferencia del influencer marketing.",
-  "pagos-seguridad":
-    "Cómo funcionan los contratos, el cobro por Mercado Pago y las protecciones del flujo de pago en una campaña.",
-  "producto-comparativas":
-    "Cómo funciona Sponsorship y en qué se diferencia de gestionar campañas por WhatsApp, Excel o una agencia.",
+const TEXTOS: Record<Pillar, { h1: string; bajada: string }> = {
+  marcas: {
+    h1: "Publicidad con influencers para marcas",
+    bajada: "Cuánto cuesta, dónde encontrar creadores, cómo elegirlos y qué mirar cuando termina la campaña.",
+  },
+  influencers: {
+    h1: "Trabajar con marcas siendo influencer",
+    bajada: "Cuánto cobrar, cómo negociar y qué dejar por escrito antes de publicar.",
+  },
+  "figuras-publicas": {
+    h1: "Publicidad para deportistas, artistas y figuras públicas",
+    bajada: "Cómo ordenar propuestas de marcas cuando tu valor es tu trayectoria.",
+  },
+  ugc: {
+    h1: "Contenido UGC: qué es y cómo cobrarlo",
+    bajada: "Para quienes graban contenido para marcas sin tener que publicarlo en su cuenta.",
+  },
+  "pagos-seguridad": {
+    h1: "Contratos, pagos y comisiones",
+    bajada: "Qué tiene que decir el contrato, cuándo se paga y qué hacer si algo sale mal.",
+  },
+  "producto-comparativas": {
+    h1: "Cómo funciona Sponsorship",
+    bajada: "Los pasos, los planes con sus precios y en qué se diferencia de otras formas de trabajar.",
+  },
 };
 
-function isPillar(v: string): v is Pillar {
-  return (PILLARS as readonly string[]).includes(v);
+export function generateMetadata({ params }: Props): Metadata {
+  const t = TEXTOS[params.pillar];
+  if (!t) return {};
+  return { title: t.h1, description: t.bajada, alternates: { canonical: absUrl(`/pilar/${params.pillar}`) } };
 }
 
-export function generateMetadata({
-  params,
-}: {
-  params: { pillar: string };
-}): Metadata {
-  if (!isPillar(params.pillar)) return {};
-  const label = PILLAR_LABELS[params.pillar];
-
-  return {
-    title: `${label} — Blog de Sponsorship`,
-    description: DESCRIPTIONS[params.pillar],
-    alternates: { canonical: absUrl(`/pilar/${params.pillar}`) },
-  };
-}
-
-export default function PillarPage({ params }: { params: { pillar: string } }) {
-  if (!isPillar(params.pillar)) notFound();
-
-  const pillar = params.pillar;
-  const posts = getByPillar(pillar);
-  const label = PILLAR_LABELS[pillar];
-
+export default function Pilar({ params }: Props) {
+  const t = TEXTOS[params.pillar];
+  if (!t) notFound();
+  const posts = getByPillar(params.pillar);
   return (
-    <main className="container section" role="main" aria-labelledby="pillar-title">
-      <Breadcrumbs
-        items={[
-          { name: "Inicio", href: "/" },
-          { name: "Blog", href: "/" },
-          { name: label },
+    <div className="ancho pilar">
+      <JsonLd
+        nodos={[
+          migas([
+            { nombre: "Blog", ruta: "/" },
+            { nombre: PILLAR_LABELS[params.pillar], ruta: `/pilar/${params.pillar}` },
+          ]),
+          listaDeGuias(posts),
         ]}
       />
-
-      <header className="section-head">
-        <p className="eyebrow">Pilar</p>
-        <h1 id="pillar-title" className="title">
-          {label}
-        </h1>
-        <p className="subtitle">{DESCRIPTIONS[pillar]}</p>
+      <header className="nota__cabeza">
+        <Breadcrumbs items={[{ nombre: "Blog", ruta: "/" }]} />
+        <h1>{t.h1}</h1>
+        <p className="bajada">{t.bajada}</p>
       </header>
-
-      <section className="grid three" role="list" aria-label={`Artículos de ${label}`}>
-        {posts.map((p) => (
-          <article key={p.slug} className="feature" role="listitem">
-            <h2 style={{ margin: "6px 0 6px", fontSize: 18 }}>
-              <Link href={p.url} prefetch>
-                {p.title}
-              </Link>
-            </h2>
-            <p className="muted">{p.excerpt}</p>
-            <p className="tiny muted" style={{ marginTop: 8 }}>
-              {p.readingTime}
-            </p>
-          </article>
-        ))}
-      </section>
-    </main>
+      <Lista posts={posts} titulo="h2" />
+      <BlogCTA pillar={params.pillar} desde={`pilar-${params.pillar}`} />
+    </div>
   );
 }

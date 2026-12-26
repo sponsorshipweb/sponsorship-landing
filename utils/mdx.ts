@@ -5,6 +5,8 @@ import matter from "gray-matter";
 const BLOG_DIR = path.join(process.cwd(), "content", "blog");
 
 export type PostFaq = { q: string; a: string };
+/** De dónde sale un dato. Toda cifra de mercado del blog tiene que tener una. */
+export type Fuente = { nombre: string; url: string; fecha?: string };
 
 /** Los 6 pilares de contenido del blog. */
 export const PILLARS = [
@@ -20,12 +22,12 @@ export type Pillar = (typeof PILLARS)[number];
 
 /** Etiqueta legible de cada pilar, para breadcrumbs y encabezados. */
 export const PILLAR_LABELS: Record<Pillar, string> = {
-  marcas: "Para Marcas",
-  influencers: "Para Influencers",
-  "figuras-publicas": "Para Figuras Públicas",
-  ugc: "Para Creadores UGC",
-  "pagos-seguridad": "Pagos y Seguridad",
-  "producto-comparativas": "Producto y Comparativas",
+  marcas: "Para marcas",
+  influencers: "Para influencers",
+  "figuras-publicas": "Para figuras públicas",
+  ugc: "Para creadores UGC",
+  "pagos-seguridad": "Pagos y contratos",
+  "producto-comparativas": "Cómo funciona Sponsorship",
 };
 
 function isPillar(v: unknown): v is Pillar {
@@ -54,8 +56,15 @@ export type PostMeta = {
   pillar?: Pillar;
   /** Resumen de 2-3 líneas mostrado arriba del artículo. */
   tldr?: string;
-  /** Dato citable, destacado en un recuadro propio. */
-  datoClave?: string;
+  /** Lo que se ve grande en la portada: un número o dos palabras que salen de la nota. */
+  cifra?: string;
+  /** Qué es esa cifra. */
+  cifraDe?: string;
+  fuentes?: Fuente[];
+  /** Lugar dentro de su grupo: 1 va primero. Sin número, va al final. */
+  orden: number;
+  /** Título corto para las listas. */
+  corto: string;
   /** Texto del CTA contextual al pie del artículo. */
   ctaText?: string;
   /** Minutos de lectura declarados en el frontmatter (pisan el cálculo automático). */
@@ -101,7 +110,11 @@ function parseFile(file: string): Post {
     featured: Boolean(data.featured),
     pillar: isPillar(data.pillar) ? data.pillar : undefined,
     tldr: data.tldr ? String(data.tldr) : undefined,
-    datoClave: data.datoClave ? String(data.datoClave) : undefined,
+    cifra: data.cifra ? String(data.cifra) : undefined,
+    cifraDe: data.cifraDe ? String(data.cifraDe) : undefined,
+    fuentes: Array.isArray(data.fuentes) ? (data.fuentes as Fuente[]) : undefined,
+    orden: Number(data.orden) || 99,
+    corto: String(data.corto || data.title || slug),
     ctaText: data.ctaText ? String(data.ctaText) : undefined,
     readingTimeMinutes: Number.isFinite(Number(data.readingTimeMinutes))
       ? Number(data.readingTimeMinutes)
@@ -134,29 +147,11 @@ export function getPostBySlug(slug: string): Post | null {
   return getAllPosts().find((p) => p.slug.toLowerCase() === target) || null;
 }
 
-export function getByCategory(cat: string): PostMeta[] {
-  const target = decodeURIComponent(cat).toLowerCase();
-  return getAllPostsMeta().filter((p) => p.category.toLowerCase() === target);
-}
-
-export function getByTag(tag: string): PostMeta[] {
-  const target = decodeURIComponent(tag).toLowerCase();
-  return getAllPostsMeta().filter((p) =>
-    (p.tags || []).some((t) => t.toLowerCase() === target)
-  );
-}
-
-export function getAllCategories(): string[] {
-  return Array.from(new Set(getAllPostsMeta().map((p) => p.category))).sort();
-}
-
-export function getAllTags(): string[] {
-  return Array.from(new Set(getAllPostsMeta().flatMap((p) => p.tags || []))).sort();
-}
-
 export function getByPillar(pillar: string): PostMeta[] {
   const target = decodeURIComponent(pillar).toLowerCase();
-  return getAllPostsMeta().filter((p) => p.pillar === target);
+  return getAllPostsMeta()
+    .filter((p) => p.pillar === target)
+    .sort((a, b) => a.orden - b.orden);
 }
 
 /**
@@ -168,9 +163,7 @@ export function getRelated(slug: string, limit = 3): PostMeta[] {
   const post = all.find((p) => p.slug === slug);
   if (!post) return [];
 
-  const samePillar = all.filter(
-    (p) => p.slug !== slug && p.pillar && p.pillar === post.pillar
-  );
+  const samePillar = getByPillar(post.pillar || "").filter((p) => p.slug !== slug);
   if (samePillar.length >= limit) return samePillar.slice(0, limit);
 
   const chosen = new Set(samePillar.map((p) => p.slug));
@@ -185,4 +178,24 @@ export function getAllPillars(): Pillar[] {
       .filter((p): p is Pillar => Boolean(p))
   );
   return PILLARS.filter((p) => used.has(p));
+}
+
+export type Titulo = { id: string; texto: string };
+
+/**
+ * Los H2 de una nota, para el índice. El id se calcula igual que rehype-slug (github-slugger):
+ * minúsculas, sin signos y con guiones.
+ */
+export function getTitulos(content: string): Titulo[] {
+  return content
+    .split("\n")
+    .filter((l) => /^## /.test(l))
+    .map((l) => {
+      const texto = l.slice(3).replace(/[*_`]/g, "").trim();
+      const id = texto
+        .toLowerCase()
+        .replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, "")
+        .replace(/ /g, "-");
+      return { id, texto };
+    });
 }

@@ -1,29 +1,13 @@
-/**
- * Isotipo de Sponsorship: dos flechas opuestas que forman un ciclo de
- * intercambio — la dorada va de la marca al creador, la clara vuelve.
- * Reproduce el favicon en vectorial para que escale sin perder nitidez.
- */
+/** Isotipo de Sponsorship, el mismo dibujo que usa la app, en vectorial. */
 export default function Logo({ size = 30 }: { size?: number }) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 64 64"
-      fill="none"
-      aria-hidden="true"
-      focusable="false"
-      className="logo-mark"
-    >
-      {/* Va: de la marca al creador */}
-      <path
-        d="M6 16 H38 V9 L58 21 L38 33 V26 H6 Z"
-        className="logo-arrow logo-arrow--gold"
-      />
-      {/* Vuelve: del creador a la marca */}
-      <path
-        d="M58 38 H26 V31 L6 43 L26 55 V48 H58 Z"
-        className="logo-arrow logo-arrow--light"
-      />
+    <svg width={size} height={size * 0.75} viewBox="290 175 1050 775" aria-hidden="true" focusable="false">
+      <g stroke="#1D1D1F" strokeWidth="12" strokeLinejoin="miter">
+        <path d="M617 464 302 685l318 257V841h215c97 0 174-78 174-176V566H617z" fill="#fff" />
+        <path d="M1009 290H795c-98 0-178 78-178 176v99h392v99l315-241-315-236z" fill="#fff" />
+      </g>
+      <path d="M617 472 312 685l302 244V835h62L812 571H617z" fill="#FFD640" />
+      <path d="M957 296h58V199l299 224-299 229V560H818z" fill="#FFD640" />
     </svg>
   );
 }

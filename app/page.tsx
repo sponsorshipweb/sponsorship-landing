@@ -1,141 +1,93 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { getAllPostsMeta, getAllPillars, PILLAR_LABELS } from "@/utils/mdx";
-import { absUrl } from "@/utils/seo";
+import Buscador from "@/components/blog/Buscador";
+import Lista from "@/components/blog/Lista";
 import BlogCTA from "@/components/blog/BlogCTA";
+import JsonLd from "@/components/JsonLd";
+import Calculadora from "@/components/herramientas/Calculadora";
+import { getAllPostsMeta, getByPillar, PILLAR_LABELS, type Pillar } from "@/utils/mdx";
+import { listaDeGuias } from "@/utils/schema";
 
-export const dynamic = "force-static";
+export const metadata: Metadata = {
+  title: { absolute: "Publicidad con influencers en Argentina: guías y calculadoras | Sponsorship" },
+};
 
-const PAGE_SIZE = 6;
+const ORDEN: Pillar[] = [
+  "marcas", "influencers", "ugc", "pagos-seguridad", "figuras-publicas", "producto-comparativas",
+];
 
-function uniq<T>(arr: T[]): T[] {
-  return Array.from(new Set(arr));
-}
+/** Por dónde empezar según quién llega. Son slugs: si se borra una guía, desaparece de acá. */
+const EMPEZAR = [
+  {
+    titulo: "Tengo una marca",
+    slugs: [
+      "cuanto-cuesta-una-campana-con-influencers",
+      "donde-encontrar-influencers-para-tu-marca",
+      "como-armar-un-brief-de-campana",
+    ],
+  },
+  {
+    titulo: "Creo contenido",
+    slugs: [
+      "cuanto-cobra-un-influencer-en-argentina",
+      "cuanto-cobrar-por-un-video-ugc",
+      "que-pasa-si-una-marca-no-paga",
+    ],
+  },
+];
 
-export default async function BlogIndex({
-  searchParams,
-}: {
-  searchParams?: { q?: string; page?: string };
-}) {
-  const q = (searchParams?.q || "").trim().toLowerCase();
-  const page = Math.max(1, parseInt(searchParams?.page || "1", 10));
-
-  let posts = getAllPostsMeta();
-
-  // featured arriba (tag "featured" o field featured)
-  const featured = posts.filter((p) => p.featured).slice(0, 3);
-  const rest = posts.filter((p) => !p.featured);
-
-  // búsqueda simple por título o tag
-  const matches = (t: string) => t.toLowerCase().includes(q);
-  const filtered = q
-    ? rest.filter((p) => matches(p.title) || p.tags?.some((t) => matches(t)))
-    : rest;
-
-  const total = filtered.length;
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const start = (page - 1) * PAGE_SIZE;
-  const pageItems = filtered.slice(start, start + PAGE_SIZE);
-
-  const pillars = getAllPillars();
-  const categories = uniq(posts.map((p) => p.category)).sort();
-  const tags = uniq(posts.flatMap((p) => p.tags || [])).sort();
+export default function Portada() {
+  const todos = getAllPostsMeta();
+  const de = (slug: string) => todos.find((p) => p.slug === slug);
 
   return (
-    <main className="container section" role="main" aria-labelledby="blog-title">
-      <header className="section-head">
-        <p className="eyebrow">Blog</p>
-        <h1 id="blog-title" className="title">Aprendé, validá y escalá con Sponsorship</h1>
-        <p className="subtitle">Guías, metodología y actualizaciones reales del producto.</p>
-      </header>
+    <>
+      <JsonLd nodos={[listaDeGuias(todos)]} />
 
-      {/* Pilares: la navegación principal del blog */}
-      {pillars.length > 0 && (
-        <nav aria-label="Pilares de contenido" style={{ margin: "0 0 26px" }}>
-          <div className="chips">
-            {pillars.map((p) => (
-              <Link key={p} className="chip" href={`/pilar/${p}`} prefetch>
-                {PILLAR_LABELS[p]}
-              </Link>
+      <section className="ancho apertura">
+        <div className="apertura__texto">
+          <h1>Cuánto cobrar, qué firmar y cómo se paga una campaña</h1>
+          <p className="bajada">
+            Guías para marcas y creadores que trabajan publicidad en redes en Argentina. Los números
+            de mercado llevan fuente y fecha.
+          </p>
+          <div className="empezar">
+            {EMPEZAR.map((g) => (
+              <div key={g.titulo}>
+                <h2>{g.titulo}</h2>
+                <ul>
+                  {g.slugs.map(de).map((p) => p && (
+                    <li key={p.slug}><Link href={p.url}>{p.corto}</Link></li>
+                  ))}
+                </ul>
+              </div>
             ))}
           </div>
-        </nav>
-      )}
-
-      {/* Featured */}
-      {featured.length > 0 && (
-        <section aria-label="Destacados" className="grid three" style={{ marginBottom: 18 }}>
-          {featured.map((p) => (
-            <article key={p.slug} className="feature">
-              <h3 style={{ margin: "6px 0 6px" }}>
-                <Link href={p.url} prefetch>{p.title}</Link>
-              </h3>
-              <p className="muted">{p.excerpt}</p>
-              <p className="tiny muted" style={{ marginTop: 8 }}>
-                {p.category} · {p.readingTime}
-              </p>
-            </article>
-          ))}
-        </section>
-      )}
-
-      {/* Buscador */}
-      <form action="/" method="get" style={{ margin: "16px 0 10px" }} role="search" aria-label="Buscar en el blog">
-        <input
-          type="search"
-          name="q"
-          defaultValue={q}
-          placeholder="Buscar por título o tag…"
-          aria-label="Buscar por título o tag"
-        />
-      </form>
-
-      {/* Tags */}
-      <div className="chips" style={{ margin: "8px 0 18px" }} aria-label="Filtrar por tag">
-        {tags.map((t) => (
-          <Link key={t} className="chip" href={`/tag/${encodeURIComponent(t)}`} prefetch>
-            #{t}
-          </Link>
-        ))}
-      </div>
-
-      {/* Listado paginado */}
-      <section className="grid three" role="list" aria-label="Listado de artículos">
-        {pageItems.map((p) => (
-          <article key={p.slug} className="feature" role="listitem">
-            <h3 style={{ margin: "6px 0 6px" }}>
-              <Link href={p.url} prefetch>{p.title}</Link>
-            </h3>
-            <p className="muted">{p.excerpt}</p>
-            <p className="tiny muted" style={{ marginTop: 8 }}>
-              {p.category} · {p.readingTime}
-            </p>
-          </article>
-        ))}
+        </div>
+        <div>
+          <h2 className="apertura__rotulo">Cuánto te queda en Sponsorship con cada plan</h2>
+          <Calculadora desde="portada" />
+        </div>
       </section>
 
-      {/* Paginación */}
-      <nav aria-label="Paginación" className="grid two" style={{ marginTop: 18 }}>
-        <div>
-          {page > 1 && (
-            <Link className="btn-quiet" href={`/?page=${page - 1}${q ? `&q=${encodeURIComponent(q)}` : ""}`} prefetch>
-              ← Anteriores
-            </Link>
-          )}
-        </div>
-        <div style={{ textAlign: "right" }}>
-          {page < totalPages && (
-            <Link className="btn-quiet" href={`/?page=${page + 1}${q ? `&q=${encodeURIComponent(q)}` : ""}`} prefetch>
-              Más artículos →
-            </Link>
-          )}
-        </div>
-      </nav>
+      <section className="ancho guias" aria-labelledby="guias-titulo">
+        <header className="guias__cabeza">
+          <h2 id="guias-titulo">Todas las guías</h2>
+          <Buscador />
+        </header>
+        {ORDEN.map((pilar) => {
+          const posts = getByPillar(pilar);
+          if (!posts.length) return null;
+          return (
+            <section key={pilar} className="grupo" data-grupo aria-labelledby={`g-${pilar}`}>
+              <h3 id={`g-${pilar}`}><Link href={`/pilar/${pilar}`}>{PILLAR_LABELS[pilar]}</Link></h3>
+              <Lista posts={posts} titulo="h4" />
+            </section>
+          );
+        })}
+      </section>
 
-      {/* CTA del blog */}
-      <BlogCTA />
-
-      {/* Canonical del índice */}
-      <link rel="canonical" href={absUrl("/")} />
-    </main>
+      <div className="ancho"><BlogCTA desde="portada-cierre" /></div>
+    </>
   );
 }
