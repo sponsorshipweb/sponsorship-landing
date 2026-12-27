@@ -47,8 +47,9 @@ desplegar. Desde ahí, quien entre por la dirección de Netlify va a la definiti
 
 En la propiedad de sponsorship.com.ar, **Sitemaps**, enviar `blog/sitemap.xml`.
 
-Después, en bing.com/webmasters, entrar con la misma cuenta de Google y elegir **Importar desde Google
-Search Console**. Es gratis y suma el buscador de Bing y el de Copilot.
+**Bing:** hecho el 27/12/2026 en bing.com/webmasters, con sponsorship.web@gmail.com. Están el sitemap y el
+pedido de lectura de la portada y las 43 páginas. Ese día Bing tenía la portada del 24/12, anterior a la
+versión nueva, y ninguna página del blog. Se revisa en "URL Inspection".
 
 Cada vez que se publica algo nuevo, `node scripts/avisar-buscadores.mjs` le avisa a Bing sin necesitar
 cuenta. A Google le alcanza con el sitemap.

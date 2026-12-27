@@ -11,7 +11,7 @@ import { listaDeGuias } from "@/utils/schema";
 import { registerUrl } from "@/utils/seo";
 
 export const metadata: Metadata = {
-  title: { absolute: "Publicidad con influencers en Argentina: guías y calculadoras | Sponsorship" },
+  title: { absolute: "Publicidad con influencers en Argentina: guías | Sponsorship" },
 };
 
 const ORDEN: Pillar[] = [
