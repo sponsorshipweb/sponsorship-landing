@@ -5,7 +5,7 @@ import { APP_URL } from "@/utils/seo";
 
 type Estado = "quieto" | "enviando" | "listo";
 
-export default function FormularioSuscripcion({ inicial }: { inicial: "marca" | "creador" }) {
+export default function FormularioSuscripcion({ url, inicial }: { url: string; inicial: "marca" | "creador" }) {
   const [estado, setEstado] = useState<Estado>("quieto");
   const [error, setError] = useState("");
 
@@ -15,16 +15,18 @@ export default function FormularioSuscripcion({ inicial }: { inicial: "marca" | 
     setEstado("enviando");
     setError("");
     try {
-      // fetch no pasa por basePath: el /blog va escrito.
-      const r = await fetch("/blog/api/suscripcion", {
+      // Directo del navegador al servidor de la app: el límite de pedidos es por IP de cada persona.
+      const r = await fetch(url, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(datos),
+        signal: AbortSignal.timeout(15000),
       });
       if (r.ok) return setEstado("listo");
-      setError((await r.json().catch(() => null))?.mensaje || "No pudimos anotarte. Probá de nuevo en un rato.");
+      if (r.status === 429) setError("Hubo muchos intentos seguidos. Esperá un minuto y probá de nuevo.");
+      else setError((await r.json().catch(() => null))?.mensaje || "No pudimos anotarte. Probá de nuevo en un rato.");
     } catch {
-      setError("No hay conexión. Probá de nuevo.");
+      setError("No pudimos conectarnos. Revisá tu conexión y probá de nuevo.");
     }
     setEstado("quieto");
   }

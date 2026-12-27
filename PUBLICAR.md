@@ -55,22 +55,18 @@ cuenta. A Google le alcanza con el sitemap.
 
 ## 6. Suscripción por mail (Brevo)
 
-El formulario está hecho y no aparece hasta que estén estas cuatro variables en Netlify. Después de
-cargarlas hay que volver a desplegar:
+El formulario le pega directo al servidor de la app, que tiene la clave de Brevo y la IP autorizada.
+Netlify no guarda ninguna clave. Está apagado hasta que existan las tres cosas, en este orden:
 
-- `BREVO_API_KEY`: una clave de API (no la de SMTP). Marcarla como secreta. Si en Brevo está activa la
-  restricción de direcciones IP para claves de API, Netlify no tiene IP fija y la va a rechazar.
-- `BREVO_LISTA_MARCAS` y `BREVO_LISTA_CREADORES`: el número de cada lista.
-- `BREVO_PLANTILLA_CONFIRMACION`: el número de la plantilla de doble confirmación, activa y con el
-  botón apuntando a `{{ params.DOIurl }}`. Es la 14 (al 26/12/2026, inactiva hasta aprobar el texto).
+1. El servidor de la app publicado con `POST /auth/suscripcion-blog`. Recibe
+   `{ email, publico: "marca" | "creador", sitio }` (`sitio` es un campo trampa para robots) y contesta 200,
+   o un error con `{ mensaje }` para mostrarle a la persona.
+2. La plantilla 14 de Brevo activa, con el botón apuntando a `{{ params.DOIurl }}`.
+3. En Netlify, `SUSCRIPCION_URL` = `https://api.sponsorship.com.ar/auth/suscripcion-blog`, y volver a desplegar.
 
-**Si deja de anotar gente:** Brevo puede activar solo el bloqueo por IP después de 30 días sin IP nuevas.
-La persona ve un aviso con el mail de contacto, y en Netlify, en los registros de las funciones, queda
-`[suscripcion] Brevo rechazó el pedido 401`. Se arregla desactivando ese bloqueo en Brevo. Conviene
-probar el formulario una vez por mes: nadie recibe un aviso automático.
-
-La persona entra a la lista al tocar el link del mail y cae en `/blog/suscripcion-confirmada`.
-Para ver el formulario en la PC sin conectar: `SUSCRIPCION_PREVIA=1 npm run build`.
+La persona entra a la lista (10 marcas, 11 creadores) al tocar el link del mail y cae en
+`/blog/suscripcion-confirmada`. Conviene probarlo una vez por mes: nadie recibe un aviso si deja de andar.
+Para apagarlo, borrar la variable y volver a desplegar.
 
 ## Opcional: robots de entrenamiento
 
